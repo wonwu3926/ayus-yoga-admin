@@ -13,7 +13,7 @@ window.openEditor = async function(db, load, save) {
   window.addEventListener('beforeunload',event => {
     if (dirty) { event.preventDefault(); event.returnValue = '' }
   })
-  const nameOf = key => data.labels[key] || ayus.descriptions[key][0]
+  const nameOf = key => window.displayLabel(data.labels,key)
   function courseOptions() {
     $('courses').replaceChildren(...ayus.groups.programs.map(key=>new Option(nameOf(key),nameOf(key))))
   }

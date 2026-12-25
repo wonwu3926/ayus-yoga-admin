@@ -1,3 +1,8 @@
+window.displayLabel = (labels, key) => {
+  const label = labels[key]
+  return label && label !== ayus.legacyLabels[key] ? label : ayus.descriptions[key][0]
+}
+
 ;(async () => {
   const page = document.body.dataset.page
   const admin = page === 'admin'
