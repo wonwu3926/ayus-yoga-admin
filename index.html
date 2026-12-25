@@ -69,21 +69,14 @@
 <div id="socialFields" class="panel" data-route="social" data-label="인스타그램 · 블로그"><h2>SNS</h2></div>
 </div>
 <div id="intake" hidden>
-<div class="panel" data-route="settings" data-label="접수 방식 · 신청 항목">
+<div class="panel" data-route="settings" data-label="신청 이메일 · 안내 문구">
 <h2>수업 등록 · 상담 신청</h2>
-<div class="pair">
-<label>접수 방식<select data-info="intake"><option value="closed">접수 중지 · 전화 안내</option><option value="email">이메일로 받기</option><option value="inbox">관리자 접수함으로 받기</option></select></label>
-<label>신청 가능 항목<select data-info="kind"><option value="both">등록과 상담 모두</option><option value="register">수업 등록만</option><option value="consult">상담 신청만</option></select></label></div>
-<div id="mailSettings">
-<label>Formspree 폼 주소 또는 ID<input data-info="formId" placeholder="https://formspree.io/f/…" maxlength="100"></label>
-<p>받는 이메일은 Formspree에서 인증하고 변경하세요. 여기에 이메일 주소나 비밀번호를 입력하지 마세요. 이메일 접수는 관리자 접수함에 복사되지 않습니다.</p></div>
+<label>신청받을 이메일<input type="email" data-info="email" maxlength="254" required></label>
+<p>회원에게 공개되는 주소입니다. 일반 등록과 상담 메일은 이 주소로만 도착합니다. 방학 특강은 특강 신청자 명단에서 확인하세요.</p>
+<label>추가 안내 (선택)<textarea data-info="notice" rows="3" maxlength="1500" placeholder="상담 가능 시간 등을 입력하세요."></textarea></label>
 </div>
-<div class="panel" data-route="messages" data-label="신청 전 · 완료 문구">
-<label>신청 전 안내<textarea data-info="notice" rows="3" maxlength="1500" placeholder="접수 일정, 상담 가능 시간 등을 입력하세요."></textarea></label>
-<label>접수 완료 문구<textarea data-info="confirmation" rows="2" maxlength="500" required></textarea></label>
-</div>
-<div class="panel" data-route="inbox" data-label="관리자 접수함"><div class="bar"><h2>관리자 접수함</h2><button id="getRequests">새로고침</button></div>
-<div id="requests" aria-live="polite">관리자 접수함으로 받은 신청만 표시됩니다.</div>
+<div class="panel" data-route="inbox" data-label="이전 신청 내역"><div class="bar"><h2>이전 신청 내역</h2><button id="getRequests">새로고침</button></div>
+<div id="requests" aria-live="polite">기존 폼으로 받은 신청만 표시됩니다.</div>
 </div></div>
 <div class="save"><span id="status" role="status"></span><button id="reload">다시 불러오기</button><button class="btn" id="publish" disabled>저장 및 공개</button></div>
 </div>

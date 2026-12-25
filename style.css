@@ -104,13 +104,12 @@ footer{background:#253329;color:#fff}
 .social [data-network=blog] svg{width:35px;fill:white;stroke:none}
 .social text{fill:#253329;font:bold 14px Arial,sans-serif}
 .application{max-width:580px;margin:auto;text-align:left}
-.application fieldset{min-width:0;border:0;padding:0;margin:30px 0 0}
-.application legend,.application label{display:block;font-weight:600;margin-bottom:10px}
-.application .choices{display:flex;gap:22px;margin-bottom:14px}
-.application input:not([type=radio],[type=checkbox]),.application select,.application textarea{display:block;width:100%;min-height:48px;border:1px solid #bfcabe;border-radius:7px;padding:12px;font:inherit;font-size:16px;font-weight:400;margin:6px 0 20px;background:white;color:inherit}
-.application input{accent-color:var(--green)}
-.application button{width:100%;margin-top:12px}
-.application button:disabled{opacity:.5;cursor:default}
+.mail-actions{display:flex;gap:12px;flex-wrap:wrap;margin:24px 0 14px}
+.mail-actions a{flex:1 1 215px;text-align:center}
+.mail-address{background:#edf2e9;border-radius:8px;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 16px;flex-wrap:wrap}
+#recipient{overflow-wrap:anywhere;user-select:all;font-weight:600}
+#copyEmail{min-height:44px;padding:6px 12px;border:1px solid #ccd9c8;border-radius:6px;background:white;color:var(--green)}
+#copyStatus{font-size:14px;color:var(--green)}
 @media(max-width:420px){
   header .logo{font-size:16px}
   .teacher-link,.apply-link{font-size:16px}

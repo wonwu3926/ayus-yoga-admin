@@ -27,19 +27,16 @@ window.openEditor = async function(db, load, save) {
       input.value = data.info[key]
       input.oninput = () => {
         data.info[key] = input.value.trim()
-        if (key==='formId') data.info[key] = data.info[key].replace(/^https:\/\/formspree\.io\/f\//,'').replace(/\/$/,'')
-        $('mailSettings').hidden = data.info.intake !== 'email'
         change()
       }
     }
-    $('mailSettings').hidden = data.info.intake !== 'email'
     brand()
     courseOptions()
   }
   async function inbox(show=true) {
     const box = $('requests')
     if (!db) {
-      box.textContent='관리자 접수함은 Supabase 연결 후 사용할 수 있습니다.'
+      box.textContent='이전 신청은 저장소 연결 후 확인할 수 있습니다.'
       return false
     }
     try {
@@ -74,7 +71,7 @@ window.openEditor = async function(db, load, save) {
       }
       return true
     } catch {
-      box.textContent='접수함 연결을 확인하세요. 최초 설정 시 requests.sql 실행이 필요합니다.'
+      box.textContent='이전 신청 내역을 불러올 수 없습니다. 이메일 신청은 수신 메일함에서 확인하세요.'
       return false
     }
   }
@@ -295,6 +292,11 @@ window.openEditor = async function(db, load, save) {
   $('publish').onclick = async () => {
     if (busy) return
     const info = data.info
+    if (!/^[a-zA-Z0-9._+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(info.email)) {
+      navigate('intake','settings')
+      document.querySelector('[data-info=email]').focus()
+      return status('신청받을 이메일 주소를 확인해 주세요.')
+    }
     for (const field of document.querySelectorAll('[data-info][required]')) {
       if (!field.value.trim()) {
         navigate(field.closest('#basic,#intake').id,field.closest('[data-route]').dataset.route)
@@ -303,8 +305,6 @@ window.openEditor = async function(db, load, save) {
       }
     }
     if (!/^\+?[0-9 -]+$/.test(info.phone) || !/^\d{8,15}$/.test(info.phone.replace(/\D/g,''))) return status('기본 정보에서 전화번호를 확인하세요.')
-    if (info.formId && !/^[a-zA-Z0-9_-]{4,64}$/.test(info.formId)) return status('신청 관리에서 Formspree 주소 또는 ID를 확인하세요.')
-    if (info.intake==='email' && !info.formId) return status('신청 관리에서 Formspree 폼 주소를 입력하세요.')
     for (const keys of [ayus.groups.programs,ayus.groups.guides]) {
       if (keys.some(k=>data.labels[k]==='') || new Set(keys.map(nameOf)).size!==keys.length) return status('수업명과 안내 제목의 빈칸이나 중복을 확인하세요.')
     }
@@ -325,7 +325,6 @@ window.openEditor = async function(db, load, save) {
         const {error} = await db.from('ayus_special_requests').select('id').limit(1)
         if (error) return status('특강 접수함 연결이 필요합니다. special.sql을 먼저 적용해 주세요.')
       }
-      if (info.intake==='inbox' && !await inbox(false)) return status('접수함을 먼저 연결하거나 접수를 중지해 주세요.')
       if (!await save(data,version)) return status('다른 변경이 있습니다. 작성 내용을 복사한 후 다시 불러오세요.')
       brand()
       version++
