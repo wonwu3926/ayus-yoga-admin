@@ -225,3 +225,11 @@ footer{background:#253329;color:#fff}
   .card svg{height:190px}
   .directory a{min-height:52px}
 }
+.home-links a[href="apply.html"],.guide-list .guide-apply{grid-column:1/-1}
+@media(max-width:760px){
+  .home-links a[href="apply.html"]{padding-inline:calc(2.5% - 0.2px)}
+}
+@media(min-width:1101px){
+  .home-links a[href="rules.html"]{flex:.72}
+  .home-links a[href="apply.html"]{flex:1.15}
+}

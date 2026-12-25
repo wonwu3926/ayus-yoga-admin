@@ -104,6 +104,7 @@
     value.social = {...ayus.social, ...value.social}
     value.info = {...ayus.info, ...value.info}
     value.labels ??= {}
+    if (value.labels.rules === '수업 등록 및 수강규정') delete value.labels.rules
     if (value.title==='주간 시간표') value.title=ayus.title
     return value
   }
