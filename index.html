@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>운영 관리 | Ayus yoga</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="admin.css">
+<body data-page="admin">
+<header><div class="wrap"><span class="logo">Ayus yoga</span>
+<span class="badge">관리자</span>
+<button id="logout" hidden>로그아웃</button></div></header>
+<main class="wrap">
+<h1>운영 관리</h1>
+<div id="notice" role="status">연결 중입니다.</div>
+<form id="login" hidden>
+<label>이메일<input type="email" autocomplete="username" required></label>
+<label>비밀번호<input type="password" autocomplete="current-password" required></label>
+<button class="btn">로그인</button></form>
+<div id="editor" hidden>
+<div class="tabs">
+<button aria-pressed="true" data-tab="plan">시간표</button>
+<button aria-pressed="false" data-tab="guides">회원 이용안내</button>
+<button aria-pressed="false" data-tab="programs">요가 종류</button>
+<button aria-pressed="false" data-tab="studioInfo">요가원 · 강사</button>
+</div>
+<div id="plan">
+<div id="calendar"></div>
+<div class="bar"><h2 id="selected"></h2><button class="btn" id="add">＋ 수업 추가</button></div>
+<div id="rows"></div>
+<details class="panel"><summary>시간표 제목과 공지 수정</summary>
+<label>시간표 제목<input id="title" maxlength="60" required></label>
+<label>전체 공지<textarea id="note" rows="2" maxlength="1500" placeholder="모든 달에 표시할 공지"></textarea></label>
+</details>
+</div>
+<div id="guides" hidden></div>
+<div id="programs" hidden></div>
+<div id="studioInfo" hidden></div>
+<div class="save"><span id="status" role="status"></span><button id="reload">다시 불러오기</button><button class="btn" id="publish" disabled>저장 및 공개</button></div>
+</div>
+</main>
+<dialog><form id="lesson">
+<h2>수업 추가</h2>
+<div class="pair"><label>날짜<input id="day" type="date" required></label>
+<label>시작 시간<input id="time" type="time" required></label></div>
+<label>수업명<input id="course" list="courses" maxlength="60" required placeholder="수업 선택 또는 직접 입력"></label>
+<datalist id="courses"></datalist>
+<label>수업 상태<select id="state"><option>정상</option><option>휴강</option><option>마감</option></select></label>
+<label>수업 설명<textarea id="memo" rows="2" maxlength="500" placeholder="해당 수업에만 표시할 안내"></textarea></label>
+<label id="repeatLabel"><input type="checkbox" id="repeat"> 이달 말까지 매주 같은 요일에 추가</label>
+<div class="bar"><button type="button" id="cancel">취소</button><button class="btn">시간표에 적용</button></div>
+<button type="button" id="deleteLesson" hidden>이 수업 삭제</button>
+</form></dialog>
+<script src="settings.js"></script><script src="site-data.js"></script>
+<script src="calendar.js"></script><script src="admin.js"></script><script src="live.js"></script>
+</body></html>
