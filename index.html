@@ -3,32 +3,38 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
-<title>운영 관리 | Ayus yoga</title>
+<title>운영 관리 | AYUS YOGA &amp; FLYING</title>
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="admin.css">
 <body data-page="admin">
-<header><div class="wrap"><span class="logo">Ayus yoga</span>
+<header><div class="wrap"><span class="logo">AYUS YOGA <span>&amp; FLYING</span></span>
 <span class="badge">관리자</span>
 <button id="logout" hidden>로그아웃</button></div></header>
 <main class="wrap">
-<h1>운영 관리</h1>
+<nav id="trail" hidden><button id="up"></button><button id="homeButton">관리 홈</button></nav>
+<h1 tabindex="-1">운영 관리</h1>
 <div id="notice" role="status">연결 중입니다.</div>
 <form id="login" hidden>
 <label>이메일<input type="email" autocomplete="username" required></label>
 <label>비밀번호<input type="password" autocomplete="current-password" required></label>
 <button class="btn">로그인</button></form>
 <div id="editor" hidden>
+<div id="choices" hidden></div>
 <div class="tabs">
 <button aria-pressed="true" data-tab="plan">시간표</button>
 <button aria-pressed="false" data-tab="guides">회원 이용안내</button>
 <button aria-pressed="false" data-tab="programs">요가 종류</button>
 <button aria-pressed="false" data-tab="studioInfo">요가원 · 강사</button>
+<button aria-pressed="false" data-tab="basic">기본 정보 · SNS</button>
+<button aria-pressed="false" data-tab="intake">신청 관리</button>
 </div>
 <div id="plan">
+<div data-route="calendar" data-label="달력 · 수업 관리">
 <div id="calendar"></div>
 <div class="bar"><h2 id="selected"></h2><button class="btn" id="add">＋ 수업 추가</button></div>
 <div id="rows"></div>
-<details class="panel"><summary>시간표 제목과 공지 수정</summary>
+</div>
+<details class="panel" data-route="notice" data-label="시간표 제목 · 공지"><summary>시간표 제목과 공지 수정</summary>
 <label>시간표 제목<input id="title" maxlength="60" required></label>
 <label>전체 공지<textarea id="note" rows="2" maxlength="1500" placeholder="모든 달에 표시할 공지"></textarea></label>
 </details>
@@ -36,6 +42,39 @@
 <div id="guides" hidden></div>
 <div id="programs" hidden></div>
 <div id="studioInfo" hidden></div>
+<div id="basic" hidden>
+<div class="panel" data-route="brand" data-label="상호 · 메인 문구">
+<h2>홈페이지</h2>
+<div class="pair"><label>영문 상호<input data-info="brand" maxlength="36" required></label>
+<label>한글 상호<input data-info="name" maxlength="40" required></label></div>
+<label>첫 화면 문구<textarea data-info="headline" rows="2" maxlength="90" required></textarea></label>
+</div>
+<div class="panel" data-route="location" data-label="연락처 · 위치">
+<h2>연락처와 위치</h2>
+<div class="pair"><label>전화번호<input data-info="phone" type="tel" maxlength="24" required></label>
+<label>운영시간<input data-info="hours" maxlength="150" placeholder="비워 두면 표시하지 않아요"></label></div>
+<label>주소와 층수<input data-info="street" maxlength="120" required></label>
+<label>네이버 지도 검색어 (선택)<input data-info="mapSearch" maxlength="120" placeholder="기본값은 도로명 주소입니다"></label>
+</div>
+<div id="socialFields" class="panel" data-route="social" data-label="인스타그램 · 블로그"><h2>SNS</h2></div>
+</div>
+<div id="intake" hidden>
+<div class="panel" data-route="settings" data-label="접수 방식 · 신청 항목">
+<h2>수업 등록 · 상담 신청</h2>
+<div class="pair">
+<label>접수 방식<select data-info="intake"><option value="closed">접수 중지 · 전화 안내</option><option value="email">이메일로 받기</option><option value="inbox">관리자 접수함으로 받기</option></select></label>
+<label>신청 가능 항목<select data-info="kind"><option value="both">등록과 상담 모두</option><option value="register">수업 등록만</option><option value="consult">상담 신청만</option></select></label></div>
+<div id="mailSettings">
+<label>Formspree 폼 주소 또는 ID<input data-info="formId" placeholder="https://formspree.io/f/…" maxlength="100"></label>
+<p>받는 이메일은 Formspree에서 인증하고 변경하세요. 여기에 이메일 주소나 비밀번호를 입력하지 마세요. 이메일 접수는 관리자 접수함에 복사되지 않습니다.</p></div>
+</div>
+<div class="panel" data-route="messages" data-label="신청 전 · 완료 문구">
+<label>신청 전 안내<textarea data-info="notice" rows="3" maxlength="1500" placeholder="접수 일정, 상담 가능 시간 등을 입력하세요."></textarea></label>
+<label>접수 완료 문구<textarea data-info="confirmation" rows="2" maxlength="500" required></textarea></label>
+</div>
+<div class="panel" data-route="inbox" data-label="관리자 접수함"><div class="bar"><h2>관리자 접수함</h2><button id="getRequests">새로고침</button></div>
+<div id="requests" aria-live="polite">관리자 접수함으로 받은 신청만 표시됩니다.</div>
+</div></div>
 <div class="save"><span id="status" role="status"></span><button id="reload">다시 불러오기</button><button class="btn" id="publish" disabled>저장 및 공개</button></div>
 </div>
 </main>

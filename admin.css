@@ -28,7 +28,17 @@ textarea{resize:vertical}
 #rows{scroll-margin-bottom:135px}
 .save{position:sticky;bottom:0;padding:14px 0 calc(14px + env(safe-area-inset-bottom));background:#fbf9f5;border-top:1px solid #deded3}
 #status{margin-right:auto;font-weight:600}
-.tabs{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+.tabs{grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
+.panel h2{margin-bottom:16px}
+.panel .bar h2{margin:0}
+.panel p{color:#506253;font-size:15px}
+.panel .pair{margin-bottom:12px}
+#requests article{padding:16px 0;border-top:1px solid #dce0d6;overflow-wrap:anywhere}
+#requests article button:last-child{color:#963d2a}
+.save{z-index:1}
+header .logo{max-width:55%;overflow-wrap:anywhere;white-space:normal}
+@media(min-width:681px) and (max-width:920px){.tabs{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:680px){.panel .pair{display:block}}
 .tabs button{padding:10px 4px}
 .badge{margin:0 auto 0 14px;background:#edf1e8;color:var(--green);padding:4px 10px;font-size:14px;border-radius:6px}
 .panel{margin-top:14px}
@@ -53,4 +63,21 @@ textarea{resize:vertical}
   .save{flex-wrap:wrap;justify-content:flex-end}
   #status:not(:empty){width:100%;font-size:14px}
   #reload{padding:8px}
+}
+h1:focus{outline:none}
+@media(max-width:760px){
+  main.wrap{max-width:560px;padding-top:16px}
+  #trail{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;color:var(--green)}
+  #trail button{padding:8px 0}
+  #trail button:last-child{font-size:14px}
+  .tabs,#choices{display:grid;grid-template-columns:1fr;gap:10px;padding:0;background:none}
+  .tabs button,#choices button{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:58px;background:white;border:1px solid #d8e0d3;border-radius:10px;text-align:left;padding:14px 18px;font-size:17px;color:var(--green);overflow-wrap:anywhere}
+  .tabs button:after,#choices button:after{content:'›';font:24px/1 Arial}
+  .tabs button:hover,#choices button:hover{background:#edf2e8}
+  #basic .panel h2,#intake .panel h2,.panel[data-route=notice] summary{display:none}
+  #intake .bar{margin-top:0;justify-content:end}
+  h1{font-size:26px;overflow-wrap:anywhere}
+  .save{margin-top:14px}
+  #notice{font-size:14px;line-height:1.6;margin-bottom:16px}
+  .panel textarea{max-width:100%}
 }

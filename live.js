@@ -21,9 +21,12 @@
   }
   function render(data) {
     document.querySelector('#warning')?.remove()
+    window.renderSocial(data.social)
+    window.renderInfo(data,db)
+    if (!['schedule','contact'].includes(page) && !Object.hasOwn(ayus.descriptions,page)) return
     if (page === 'schedule') {
       document.querySelector('h1').textContent = data.title
-      document.title = data.title + ' | Ayus yoga'
+      document.title = data.title + ' | ' + data.info.brand
       const list = document.createElement('div')
       list.className = 'week'
       if (data.note) list.append(node('p',data.note))
@@ -44,16 +47,32 @@
       document.querySelector('.page').replaceChildren(list)
     } else {
       const id = page === 'contact' ? 'registration' : page
-      const text = data.text[id] ?? ayus.descriptions[id][1]
+      let text = data.text[id] ?? ayus.descriptions[id][1]
+      if (id==='studio' || id==='about') text = text.replaceAll(ayus.info.street, data.info.street).replaceAll(ayus.info.name,data.info.name)
+      if (page === 'teacher' && text) {
+        const box = document.querySelector('.reading')
+        box.querySelectorAll('p,article').forEach(el=>el.remove())
+        const cards = text.trim().split(/\n\s*\n/).map(block=>{
+          const [name,...lines] = block.split('\n')
+          const card = node('article','')
+          card.append(node('h2',name),node('p',lines.join('\n')))
+          return card
+        })
+        box.prepend(...cards)
+        return
+      }
       const fallback = page === 'teacher' ? '강사 소개를 준비하고 있습니다.' : '소개를 준비하고 있습니다.'
       const topic = document.querySelector('.topic')
       if (topic) {
         topic.querySelectorAll('p').forEach(p => p.remove())
         topic.prepend(...text.split(/\n+/).filter(Boolean).map(line => node('p',line)))
+      } else if (id==='teacher') {
+        const box = document.querySelector('.reading')
+        box.querySelectorAll('p,article').forEach(el=>el.remove())
+        box.prepend(node('p',fallback))
       } else document.querySelector('.page p').textContent = text || fallback
     }
   }
-  if (!admin && !['schedule','contact'].includes(page) && !Object.hasOwn(ayus.descriptions,page)) return
   const blank = {version:0, payload:{}}
   let db
   async function read() {
@@ -82,10 +101,13 @@
   }
   function unpack(row) {
     const value = {title:ayus.title, rows:ayus.rows, dates:{}, note:'', text:{}, ...row.payload}
+    value.social = {...ayus.social, ...value.social}
+    value.info = {...ayus.info, ...value.info}
+    value.labels ??= {}
     if (value.title==='주간 시간표') value.title=ayus.title
     return value
   }
-  if (page==='schedule') render(unpack(blank))
+  if (!admin) render(unpack(blank))
   try {
     if (!local) {
       if (!url && !publishableKey) {
