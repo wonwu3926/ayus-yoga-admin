@@ -197,6 +197,7 @@ window.openEditor = async function(db, load, save) {
     document.title = heading.textContent+' | '+data.info.brand
     saveBar.hidden = small && !dirty && (!active || item==='inbox')
     if (tab?.dataset.tab==='intake' && (!small || item==='inbox')) inbox()
+    if (tab?.dataset.tab==='specials' && (!small || item==='roster')) $('event-refresh').click()
     window.scrollTo(0,0)
     heading.focus({preventScroll:true})
   }
@@ -282,6 +283,8 @@ window.openEditor = async function(db, load, save) {
     $('publish').disabled = true
     showInfo()
     showText()
+    data.specials ??= {}
+    window.manageHolidays(data.specials,db,change)
     draw()
     status('')
     route()
@@ -317,10 +320,16 @@ window.openEditor = async function(db, load, save) {
     $('editor').inert = true
     status('저장 중…')
     try {
+      if (new Blob([JSON.stringify(data)]).size > 750000) return status('저장 용량을 초과했습니다. 특강 이미지를 기본 그림으로 변경해 주세요.')
+      if (db && Object.values(data.specials).some(event=>event.state==='open') && window.holidayChanged) {
+        const {error} = await db.from('ayus_special_requests').select('id').limit(1)
+        if (error) return status('특강 접수함 연결이 필요합니다. special.sql을 먼저 적용해 주세요.')
+      }
       if (info.intake==='inbox' && !await inbox(false)) return status('접수함을 먼저 연결하거나 접수를 중지해 주세요.')
       if (!await save(data,version)) return status('다른 변경이 있습니다. 작성 내용을 복사한 후 다시 불러오세요.')
       brand()
       version++
+      window.holidayChanged = false
       dirty = false
       $('publish').disabled = true
       status(db ? '공개 완료' : '미리보기 저장 완료')
