@@ -104,12 +104,21 @@ footer{background:#253329;color:#fff}
 .social [data-network=blog] svg{width:35px;fill:white;stroke:none}
 .social text{fill:#253329;font:bold 14px Arial,sans-serif}
 .application{max-width:580px;margin:auto;text-align:left}
-.mail-actions{display:flex;gap:12px;flex-wrap:wrap;margin:24px 0 14px}
-.mail-actions a{flex:1 1 215px;text-align:center}
-.mail-address{background:#edf2e9;border-radius:8px;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 16px;flex-wrap:wrap}
-#recipient{overflow-wrap:anywhere;user-select:all;font-weight:600}
-#copyEmail{min-height:44px;padding:6px 12px;border:1px solid #ccd9c8;border-radius:6px;background:white;color:var(--green)}
-#copyStatus{font-size:14px;color:var(--green)}
+.intake{text-align:left;margin:24px 0;accent-color:var(--accent,var(--green))}
+.intake fieldset{border:none;min-width:0;padding:0;margin:0}
+.intake legend,.intake label{display:block;font-weight:600;padding:0}
+.intake fieldset>label{margin:16px 0}
+.intake :is(input:not([type=radio],[type=checkbox],[hidden]),select,textarea){display:block;width:100%;margin-top:5px;padding:11px 12px;border:1px solid #ccd5ca;background:white;color:inherit;border-radius:8px;font-family:inherit;font-size:16px;line-height:1.5;resize:vertical}
+.intake .choices{display:flex;gap:10px;margin-top:6px}
+.intake .choices label{flex:1;cursor:pointer;padding:10px 0;text-align:center;background:white;border:1px solid #ccd5ca;border-radius:8px}
+.intake .choices label:has(:checked){background:#edf2e9;border-color:var(--green)}
+.intake input:is([type=radio],[type=checkbox]){margin:0 4px 0 0;width:18px;height:18px;vertical-align:middle}
+.intake label.agree{display:flex;gap:6px;align-items:center;font-size:15px;cursor:pointer}
+.intake .agree input{flex:none}
+.intake small{display:block;font-size:14px;color:#526057}
+.intake .btn{width:100%;text-align:center;justify-content:center}
+.intake [role=status]:not(:empty){border-radius:8px;background:var(--ice,#edf2e9);padding:16px;font-weight:600}
+#applyNote{white-space:pre-line}
 @media(max-width:420px){
   header .logo{font-size:16px}
   .teacher-link,.apply-link{font-size:16px}

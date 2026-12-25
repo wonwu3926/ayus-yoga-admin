@@ -102,24 +102,10 @@ window.holiday = (() => {
       body.append(closed)
       return
     }
-    const contact=document.createElement('div')
-    contact.innerHTML=`<a class="action">특강 신청 메일 쓰기 ↗</a>
-      <p>메일 앱에서 보호자 이름과 연락처를 작성한 뒤 보내기를 눌러 주세요. 등록은 요가원 확인 후 확정됩니다.</p>
-      <div class="mail-address"><span></span><button type="button">주소 복사</button></div>
-      <p role="status"></p>`
-    const link=contact.querySelector('a')
-    const subject='['+season(e)+' 특강 신청] '+e.title+' ('+e.first+' 시작)'
-    link.href='mailto:'+recipientEmail+'?subject='+encodeURIComponent(subject)
-    link.onclick=event=>{
-      if (state(e)!=='모집 중') {
-        event.preventDefault()
-        detail(e)
-      }
-    }
-    const recipient=contact.querySelector('span')
-    recipient.textContent=recipientEmail
-    contact.querySelector('button').onclick=()=>window.copyAddress(recipient,contact.lastElementChild)
-    body.append(contact)
+    body.append(window.applicationForm({
+      email:recipientEmail, special:season(e)+' · '+e.title,
+      dates:range(e.first,e.last), available:()=>state(e)==='모집 중'
+    }))
   }
   function update(events,email) {
     if (!['special','index'].includes(page)) return

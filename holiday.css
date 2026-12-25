@@ -26,9 +26,6 @@ body:has(.holiday-popup[open]){overflow:hidden}
 body[data-page=special] .heading{display:none}
 body[data-page=special] .page{padding:28px 0}
 #holiday-detail .holiday,#sample .holiday{border-radius:18px;overflow:hidden;box-shadow:0 8px 38px #23372a10}
-.holiday .mail-address{background:var(--ice);gap:6px}
-.holiday .mail-address span{user-select:all;overflow-wrap:anywhere}
-.holiday .mail-address button{min-height:44px;padding:6px 10px;background:white;border-radius:8px}
 .holiday [role=status]:empty{margin:0}
 #holiday-editor{width:min(950px,96%);max-height:94dvh}
 #holiday-editor .bar:first-child{margin-top:0}

@@ -105,7 +105,7 @@
     value.social = {...ayus.social, ...value.social}
     value.info = {...ayus.info, ...value.info}
     if (!/^[a-zA-Z0-9._+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(value.info.email)) value.info.email=ayus.info.email
-    value.info.intake='mailto'
+    value.info.intake='form-email'
     value.labels ??= {}
     if (value.labels.rules === '수업 등록 및 수강규정') delete value.labels.rules
     if (value.title==='주간 시간표') value.title=ayus.title
