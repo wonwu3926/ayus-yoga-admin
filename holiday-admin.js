@@ -10,7 +10,6 @@ window.manageHolidays = (events,db,change) => {
     return b
   }
   function changed() {
-    window.holidayChanged=true
     change()
     list()
   }
@@ -32,7 +31,7 @@ window.manageHolidays = (events,db,change) => {
           changed()
         }),
         button('삭제',()=>{
-          if(confirm(e.title+' 특강을 삭제할까요? 신청자 명단은 별도로 보관됩니다.')) {
+          if(confirm(e.title+' 특강을 삭제할까요? 수신한 신청 메일은 그대로 유지됩니다.')) {
             delete events[id]
             changed()
           }
@@ -121,7 +120,7 @@ window.manageHolidays = (events,db,change) => {
     let query=db.from('ayus_special_requests').select('*').order('created_at',{ascending:false})
     if(picker.value) query=query.eq('special_id',picker.value)
     const {data,error}=await query
-    if(error) {root.textContent='특강 접수함 연결이 필요합니다.';return}
+    if(error) {root.textContent='이전 내역을 불러올 수 없습니다. 새 신청은 이메일에서 확인하세요.';return}
     root.textContent='총 '+data.length+'명'
     for(const item of data) {
       const row=document.createElement('article')
@@ -129,7 +128,7 @@ window.manageHolidays = (events,db,change) => {
       text.textContent=[item.title,item.guardian_name+' · '+item.contact,item.message,new Date(item.created_at).toLocaleString('ko-KR',{timeZone:'Asia/Seoul'}),item.done?'확인 완료':'신규 신청'].filter(Boolean).join('\n')
       row.append(text)
       for(const remove of [false,true]) row.append(button(remove?'삭제':item.done?'다시 열기':'확인 완료',async()=>{
-        if(remove && !confirm('신청 내역을 삭제하고 한 자리를 비울까요?')) return
+        if(remove && !confirm('이전 신청 내역을 삭제할까요?')) return
         const table=db.from('ayus_special_requests')
         const {error}=await (remove?table.delete():table.update({done:!item.done})).eq('id',item.id).select('id').single()
         if(error) alert('처리하지 못했습니다. 다시 확인해 주세요.')

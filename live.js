@@ -23,7 +23,7 @@
     document.querySelector('#warning')?.remove()
     window.renderSocial(data.social)
     window.renderInfo(data)
-    window.holiday.update(data.specials || {},db)
+    window.holiday.update(data.specials || {},data.info.email)
     if (!['schedule','contact'].includes(page) && !Object.hasOwn(ayus.descriptions,page)) return
     if (page === 'schedule') {
       document.querySelector('h1').textContent = data.title

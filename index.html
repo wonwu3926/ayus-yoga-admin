@@ -44,10 +44,11 @@
 <div id="specials" hidden>
 <div data-route="manage" data-label="특강 등록 · 관리">
 <div class="bar"><h2>키즈 플라잉 요가</h2><button class="btn" id="new-special">＋ 특강 추가</button></div>
+<p>특강 신청은 ‘신청 관리’에 설정한 이메일로 받습니다. 정원이 차면 마감을 누르고 저장해 주세요.</p>
 <div id="events"></div></div>
-<div data-route="roster" data-label="특강 신청자 명단" class="panel">
-<label>특강 신청자 명단<select id="event-filter"></select></label>
-<button id="event-refresh">명단 새로고침</button><div id="roster"></div></div>
+<div data-route="roster" data-label="이전 특강 접수 내역" class="panel">
+<label>이전 특강 접수 내역<select id="event-filter"></select></label>
+<button id="event-refresh">이전 내역 불러오기</button><div id="roster"></div></div>
 </div>
 <div id="guides" hidden></div>
 <div id="programs" hidden></div>
@@ -72,7 +73,7 @@
 <div class="panel" data-route="settings" data-label="신청 이메일 · 안내 문구">
 <h2>수업 등록 · 상담 신청</h2>
 <label>신청받을 이메일<input type="email" data-info="email" maxlength="254" required></label>
-<p>회원에게 공개되는 주소입니다. 일반 등록과 상담 메일은 이 주소로만 도착합니다. 방학 특강은 특강 신청자 명단에서 확인하세요.</p>
+<p>회원에게 공개되는 주소입니다. 일반 등록과 상담 메일은 이 주소로만 도착합니다. 방학 특강 신청도 같은 주소로 도착합니다.</p>
 <label>추가 안내 (선택)<textarea data-info="notice" rows="3" maxlength="1500" placeholder="상담 가능 시간 등을 입력하세요."></textarea></label>
 </div>
 <div class="panel" data-route="inbox" data-label="이전 신청 내역"><div class="bar"><h2>이전 신청 내역</h2><button id="getRequests">새로고침</button></div>
