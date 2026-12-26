@@ -107,11 +107,10 @@ footer{background:#253329;color:#fff}
 .intake{text-align:left;margin:24px 0;accent-color:var(--accent,var(--green))}
 .intake fieldset{border:none;min-width:0;padding:0;margin:0}
 .intake legend,.intake label{display:block;font-weight:600;padding:0}
+.intake .required-mark{display:inline-block;margin-left:5px;color:#b4232b;font-size:13px;font-weight:700;white-space:nowrap}
+.intake .agree .required-mark{flex:none;margin-left:0}
 .intake fieldset>label{margin:16px 0}
 .intake :is(input:not([type=radio],[type=checkbox],[hidden]),select,textarea){display:block;width:100%;margin-top:5px;padding:11px 12px;border:1px solid #ccd5ca;background:white;color:inherit;border-radius:8px;font-family:inherit;font-size:16px;line-height:1.5;resize:vertical}
-.intake .choices{display:flex;gap:10px;margin-top:6px}
-.intake .choices label{flex:1;cursor:pointer;padding:10px 0;text-align:center;background:white;border:1px solid #ccd5ca;border-radius:8px}
-.intake .choices label:has(:checked){background:#edf2e9;border-color:var(--green)}
 .intake input:is([type=radio],[type=checkbox]){margin:0 4px 0 0;width:18px;height:18px;vertical-align:middle}
 .intake label.agree{display:flex;gap:6px;align-items:center;font-size:15px;cursor:pointer}
 .intake .agree input{flex:none}
@@ -251,4 +250,64 @@ body[data-page="classes"] .page{padding-block:30px 36px}
   .six-grid .card>span:last-child,.six-grid .card:last-child>span:last-child{padding:11px 7%;font-size:clamp(13px,3.5vw,16px);min-height:48px}
   body[data-page="classes"] .heading{padding:22px 0 28px}
   body[data-page="classes"] .page{padding-block:24px 85px}
+}
+
+#bulletin{background:#32563c;color:white}
+#bulletin.urgent{background:#92432d}
+#bulletin .wrap,#bulletin a{display:flex;align-items:center;gap:12px}
+#bulletin a{min-height:48px;flex:1;min-width:0;padding:7px 0;font-weight:600}
+#bulletin b{border:1px solid;border-radius:16px;padding:0 10px;font-size:13px;flex:none}
+#bulletin svg{flex:none}
+#bulletin span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#bulletin button{min-height:44px;padding:0 5px;font-size:14px}
+#noticeDetail{white-space:pre-wrap;overflow-wrap:anywhere;text-align:left}
+@media(max-width:760px){
+  #bulletin a,#bulletin .wrap{gap:7px;font-size:14px}
+  #bulletin svg{width:19px}
+}
+
+.detail-links,.consult{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+.detail-links .btn,.consult .btn{font-size:16px;border-radius:7px;text-align:center;padding:13px 18px}
+.detail-links .btn:last-child:not(:first-child),#sms{background:#e4ecdf;color:#304c36}
+#kakao{background:#fee96d;color:#382e17}
+#kakao[aria-disabled=true]{background:#eeeade;color:#665f51;cursor:default;text-decoration:none}
+.parking{margin-top:24px;background:#f0eee5;border-radius:10px;padding:16px 20px}
+.parking p{white-space:pre-line;margin:6px 0 0}
+.profiles h3{font-size:19px;margin:16px 0 6px}
+.profiles p,.variants p{white-space:pre-line;overflow-wrap:anywhere}
+.profiles h2,.variants h2{color:var(--green)}
+.variants p:empty,.intake [hidden]{display:none}
+.variants article{padding-bottom:10px}
+.variants article p{margin-bottom:12px}
+.intake .student{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.student label{min-width:0}
+.intake h2,.holiday .intake h2{font-family:inherit;font-size:22px;font-weight:700;line-height:1.4;text-align:left;margin:32px 0 14px}
+.terms{border:1px solid #c7d4c6;background:white;border-radius:12px;overflow:hidden;margin-bottom:20px}
+.terms>div+div{border-top:1px solid #dbe2d6}
+.termLine,.termLine label,.guardian{display:flex;align-items:center;gap:6px}
+.termLine{padding:4px 14px;justify-content:space-between}
+.termLine label{min-height:50px;cursor:pointer}
+.termLine input,.termLine small,.termLine button{flex:none}
+.termLine .required-mark{margin:0}
+.termLine button{display:flex;align-items:center;gap:12px;min-height:44px;font-size:14px;font-weight:600;padding:0 4px}
+.termLine button:after{content:'';width:9px;height:9px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);margin:0 3px 5px 0}
+.termLine button[aria-expanded=true]:after{transform:rotate(225deg);margin:5px 3px 0 0}
+.termBody,.guardian{background:var(--ice,#edf2e8);padding:16px;border-radius:9px;font-size:15px}
+.termBody{margin:0 12px 12px}
+.wording{white-space:pre-line;overflow-wrap:anywhere;line-height:1.75}
+.termBody label,.guardian label{margin-top:12px}
+.guardian{flex-wrap:wrap;justify-content:space-between;margin-bottom:20px}
+.guardian>div{width:100%}
+.guardian button{font-weight:600;min-height:44px;background:white;border:1px solid;border-radius:7px;padding:6px 10px}
+@media(max-width:700px){
+  .termLine{padding:4px 8px 4px 12px;gap:0}
+  .termLine label{font-size:14px;gap:4px}
+  .termLine button{width:34px;justify-content:center}
+  .termLine button span{display:none}
+  .termBody,.guardian{padding:12px;font-size:14px}
+}
+@media(max-width:760px){
+  .consult .btn,.page .split .apply-link{width:100%;text-align:center}
+  .detail-links .btn{flex:1;padding-inline:9px;font-size:15px;white-space:nowrap}
+  .student label{font-size:14px}
 }

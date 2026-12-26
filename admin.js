@@ -33,49 +33,7 @@ window.openEditor = async function(db, load, save) {
     brand()
     courseOptions()
   }
-  async function inbox(show=true) {
-    const box = $('requests')
-    if (!db) {
-      box.textContent='이전 신청은 저장소 연결 후 확인할 수 있습니다.'
-      return false
-    }
-    try {
-      const {data:items,error} = await db.from('ayus_requests').select('*').order('created_at',{ascending:false})
-      if (error) throw error
-      if (!show) return true
-      box.textContent = items.length ? '' : '접수된 신청이 없습니다.'
-      for (const item of items) {
-        const card = document.createElement('article')
-        const title = document.createElement('strong')
-        title.textContent = (item.done?'처리 완료':'신규')+' · '+item.kind+' · '+item.name
-        const text = document.createElement('p')
-        text.textContent = [item.phone,item.course,item.message,new Date(item.created_at).toLocaleString('ko-KR',{timeZone:'Asia/Seoul'})].join('\n')
-        card.append(title,text)
-        for (const remove of [false,true]) {
-          const button = document.createElement('button')
-          button.textContent = remove?'삭제':item.done?'다시 열기':'처리 완료'
-          button.onclick = async () => {
-            if (remove && !confirm('이 신청을 영구 삭제할까요?')) return
-            button.disabled=true
-            const table = db.from('ayus_requests')
-            const query = remove ? table.delete() : table.update({done:!item.done})
-            const {error} = await query.eq('id',item.id).select('id').single()
-            if (error) {
-              button.disabled=false
-              status('신청 변경에 실패했습니다.')
-            } else await inbox()
-          }
-          card.append(button)
-        }
-        box.append(card)
-      }
-      return true
-    } catch {
-      box.textContent='이전 신청 내역을 불러올 수 없습니다. 이메일 신청은 수신 메일함에서 확인하세요.'
-      return false
-    }
-  }
-  $('getRequests').onclick = () => inbox()
+  const inbox = window.manageRequests(db)
   function showText() {
     for (const [group,keys] of Object.entries(ayus.groups)) {
       $(group).replaceChildren()
@@ -120,6 +78,21 @@ window.openEditor = async function(db, load, save) {
           title.append(hint)
         }
         panel.append(title)
+        for (const [id,name] of Object.entries(ayus.subclasses[key] || {})) {
+          const label=document.createElement('label')
+          label.textContent=name+' 설명 (선택)'
+          const note=document.createElement('textarea')
+          note.rows=3
+          note.maxLength=2000
+          note.value=data.subclassNotes?.[id] || ''
+          note.oninput=()=>{
+            data.subclassNotes ??= {}
+            data.subclassNotes[id]=note.value
+            change()
+          }
+          label.append(note)
+          panel.append(label)
+        }
         $(group).append(panel)
       }
     }
@@ -278,6 +251,8 @@ window.openEditor = async function(db, load, save) {
     $('publish').textContent = db ? '저장 및 공개' : '미리보기 저장'
     $('publish').disabled = true
     showInfo()
+    data.bulletins ??= []
+    window.managePosts(data.bulletins,change)
     showText()
     data.specials ??= {}
     window.manageHolidays(data.specials,db,change)
@@ -291,6 +266,14 @@ window.openEditor = async function(db, load, save) {
   $('publish').onclick = async () => {
     if (busy) return
     const info = data.info
+    if (info.kakao && !window.kakaoLink(info.kakao)) {
+      navigate('basic','location')
+      return status('카카오톡 채널이나 오픈채팅의 https 링크를 확인하세요.')
+    }
+    if (data.bulletins.some(p=>!p.title.trim() || !p.body.trim() || !p.start || !p.end || p.end<p.start)) {
+      navigate('bulletins','posts')
+      return status('공지 제목과 내용, 게시 시작일과 종료일을 확인하세요.')
+    }
     if (!/^[a-zA-Z0-9._+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(info.email)) {
       navigate('intake','settings')
       document.querySelector('[data-info=email]').focus()
@@ -312,7 +295,7 @@ window.openEditor = async function(db, load, save) {
     }
     if (!data.title.trim()) return status('시간표 제목을 입력하세요.')
     for (const [id,value] of Object.entries(data.text)) {
-      if (id!=='teacher' && !value.trim()) return status(ayus.descriptions[id][0]+' 설명을 입력하세요.')
+      if (!['teacher','director'].includes(id) && !value.trim()) return status(ayus.descriptions[id][0]+' 설명을 입력하세요.')
     }
     if (busy) return
     busy = true

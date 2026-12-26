@@ -120,7 +120,7 @@ window.manageHolidays = (events,db,change) => {
     let query=db.from('ayus_special_requests').select('*').order('created_at',{ascending:false})
     if(picker.value) query=query.eq('special_id',picker.value)
     const {data,error}=await query
-    if(error) {root.textContent='이전 내역을 불러올 수 없습니다. 새 신청은 이메일에서 확인하세요.';return}
+    if(error) {root.textContent='이전 내역을 불러올 수 없습니다. 새 신청은 신청 관리에서 확인하세요.';return}
     root.textContent='총 '+data.length+'명'
     for(const item of data) {
       const row=document.createElement('article')

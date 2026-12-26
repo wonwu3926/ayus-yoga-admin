@@ -81,3 +81,39 @@ h1:focus{outline:none}
   #notice{font-size:14px;line-height:1.6;margin-bottom:16px}
   .panel textarea{max-width:100%}
 }
+
+@media(min-width:921px){.tabs{grid-template-columns:repeat(8,minmax(0,1fr));font-size:14px}}
+#posts details{padding:18px 0;border-top:1px solid #dce0d6;overflow-wrap:anywhere}
+#posts input[type=checkbox]{width:20px;min-height:20px;vertical-align:middle;display:inline;margin:0;accent-color:var(--green)}
+#posts button,.notes .remove{color:#923e31}
+#intake .bar{flex-wrap:wrap}
+#getRequests{margin-left:auto}
+.filters{display:grid;grid-template-columns:2fr minmax(125px,1fr);gap:10px}
+.requestLine{display:grid;grid-template-columns:1fr 1fr 1.4fr 2fr 135px;align-items:center;gap:10px;font-size:15px;padding:12px;overflow-wrap:anywhere}
+.requestLine.titles{background:#e1ebda;border-radius:10px 10px 0 0;font-weight:700}
+.requestCard{border-bottom:1px solid #d7dfd1}
+.requestCard:has(.notes:not([hidden])){background:#f4f8ef}
+.requestLine a{text-decoration:underline;text-underline-offset:4px;color:#315a3d}
+.requestLine button{text-align:left;padding:4px 0}
+.requestLine select{margin:0;font-size:15px;border-radius:20px;min-height:42px;padding:6px 12px;border:0}
+.requestLine [data-state="0"]{background:#fff1c6;color:#725416}
+.requestLine [data-state="1"]{background:#e2eeff;color:#244778}
+.requestLine [data-state="2"]{background:#d9eddc;color:#285434}
+.requestLine [data-state="3"]{background:#eee;color:#555}
+.notes{padding:0 16px 16px}
+.notes p{white-space:pre-line;overflow-wrap:anywhere;margin-top:0}
+.notes .remove{float:right}
+.notes details,.guardianCheck{padding:12px 0;margin-bottom:12px}
+.notes details summary{cursor:pointer;font-weight:600}
+.notes details p{margin:12px 0;white-space:pre-line}
+.guardianCheck input{display:inline-block;width:18px;min-height:18px;margin:0 8px 0 0;vertical-align:middle;accent-color:var(--green)}
+@media(max-width:940px){
+  .requestLine.titles{display:none}
+  .requestLine{grid-template-columns:1fr auto;gap:4px 10px}
+  .requestLine select{grid-column:2;grid-row:1/3;width:115px}
+  .requestLine a,.requestLine span{grid-column:1/-1}
+  .requestCard{margin-bottom:12px;border:1px solid #ced9c7;border-radius:10px}
+  .requestLine button{font-size:17px}
+}
+@media(max-width:500px){.filters{grid-template-columns:1fr}}
+

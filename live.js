@@ -1,3 +1,11 @@
+window.kakaoLink = value => {
+  try {
+    const url=new URL(value)
+    if (url.protocol==='https:' && ['pf.kakao.com','open.kakao.com','kko.kakao.com'].includes(url.host)
+        && url.pathname.length>1 && !url.username && !url.password) return url.href
+  } catch {}
+  return ''
+}
 window.displayLabel = (labels, key) => {
   const label = labels[key]
   return label && label !== ayus.legacyLabels[key] ? label : ayus.descriptions[key][0]
@@ -28,6 +36,7 @@ window.displayLabel = (labels, key) => {
     document.querySelector('#warning')?.remove()
     window.renderSocial(data.social)
     window.renderInfo(data)
+    window.showPosts(data.bulletins || [])
     window.holiday.update(data.specials || {},data.info.email)
     if (!['schedule','contact'].includes(page) && !Object.hasOwn(ayus.descriptions,page)) return
     if (page === 'schedule') {
@@ -55,27 +64,30 @@ window.displayLabel = (labels, key) => {
       const id = page === 'contact' ? 'registration' : page
       let text = data.text[id] ?? ayus.descriptions[id][1]
       if (id==='studio' || id==='about') text = text.replaceAll(ayus.info.street, data.info.street).replaceAll(ayus.info.name,data.info.name)
-      if (page === 'teacher' && text) {
-        const box = document.querySelector('.reading')
-        box.querySelectorAll('p,article').forEach(el=>el.remove())
-        const cards = text.trim().split(/\n\s*\n/).map(block=>{
-          const [name,...lines] = block.split('\n')
-          const card = node('article','')
-          card.append(node('h2',name),node('p',lines.join('\n')))
-          return card
-        })
-        box.prepend(...cards)
+      if (page === 'teacher') {
+        for (const role of ['director','teacher']) {
+          const box=document.getElementById(role)
+          const profile=(data.text[role] ?? ayus.descriptions[role][1]).trim()
+          box.replaceChildren()
+          if (!profile) box.append(node('p',ayus.descriptions[role][0]+'를 준비하고 있습니다.'))
+          else for (const block of profile.split(/\n\s*\n/)) {
+            const [name,...lines]=block.split('\n')
+            box.append(node('h3',name),node('p',lines.join('\n')))
+          }
+        }
         return
       }
-      const fallback = page === 'teacher' ? '강사 소개를 준비하고 있습니다.' : '소개를 준비하고 있습니다.'
+      if (ayus.subclasses[page]) {
+        document.querySelector('.variants > p').textContent=text
+        for (const el of document.querySelectorAll('[data-subclass]'))
+          el.textContent=data.subclassNotes?.[el.dataset.subclass] || ''
+        return
+      }
+      const fallback = '소개를 준비하고 있습니다.'
       const topic = document.querySelector('.topic')
       if (topic) {
         topic.querySelectorAll('p').forEach(p => p.remove())
         topic.prepend(...text.split(/\n+/).filter(Boolean).map(line => node('p',line)))
-      } else if (id==='teacher') {
-        const box = document.querySelector('.reading')
-        box.querySelectorAll('p,article').forEach(el=>el.remove())
-        box.prepend(node('p',fallback))
       } else document.querySelector('.page p').textContent = text || fallback
     }
   }

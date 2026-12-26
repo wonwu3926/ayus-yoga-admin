@@ -23,6 +23,7 @@
 <div id="choices" hidden></div>
 <div class="tabs">
 <button aria-pressed="true" data-tab="plan">시간표</button>
+<button aria-pressed="false" data-tab="bulletins">공지사항</button>
 <button aria-pressed="false" data-tab="specials">방학 특강</button>
 <button aria-pressed="false" data-tab="guides">회원 이용안내</button>
 <button aria-pressed="false" data-tab="programs">요가 종류</button>
@@ -30,6 +31,11 @@
 <button aria-pressed="false" data-tab="basic">기본 정보 · SNS</button>
 <button aria-pressed="false" data-tab="intake">신청 관리</button>
 </div>
+<div id="bulletins" hidden><div class="panel" data-route="posts" data-label="홈페이지 공지 관리">
+<div class="bar"><h2>홈페이지 공지</h2><button class="btn" id="newPost">＋ 공지 추가</button></div>
+<p>한국 시간 기준으로 시작일부터 종료일까지 표시됩니다. 여러 공지가 있으면 긴급 공지를 먼저 보여줍니다. 공개용 내용만 입력하세요.</p>
+<div id="posts"></div>
+</div></div>
 <div id="plan">
 <div data-route="calendar" data-label="달력 · 수업 관리">
 <div id="calendar"></div>
@@ -44,7 +50,7 @@
 <div id="specials" hidden>
 <div data-route="manage" data-label="특강 등록 · 관리">
 <div class="bar"><h2>키즈 플라잉 요가</h2><button class="btn" id="new-special">＋ 특강 추가</button></div>
-<p>특강 신청은 ‘신청 관리’에 설정한 이메일로 받습니다. 정원이 차면 마감을 누르고 저장해 주세요.</p>
+<p>특강 신청은 신청 관리와 이메일에서 확인하세요. 정원이 차면 마감을 누르고 저장해 주세요.</p>
 <div id="events"></div></div>
 <div data-route="roster" data-label="이전 특강 접수 내역" class="panel">
 <label>이전 특강 접수 내역<select id="event-filter"></select></label>
@@ -62,23 +68,30 @@
 </div>
 <div class="panel" data-route="location" data-label="연락처 · 위치">
 <h2>연락처와 위치</h2>
-<div class="pair"><label>전화번호<input data-info="phone" type="tel" maxlength="24" required></label>
+<div class="pair"><label>문자 상담 번호<input data-info="phone" type="tel" maxlength="24" required></label>
 <label>운영시간<input data-info="hours" maxlength="150" placeholder="비워 두면 표시하지 않아요"></label></div>
+<label>카카오톡 상담 링크<input data-info="kakao" type="url" placeholder="카카오톡 채널 또는 오픈채팅 주소" maxlength="500"></label>
 <label>주소와 층수<input data-info="street" maxlength="120" required></label>
+<label>주차 안내<textarea data-info="parking" rows="3" maxlength="500"></textarea></label>
 <label>네이버 지도 검색어 (선택)<input data-info="mapSearch" maxlength="120" placeholder="기본값은 도로명 주소입니다"></label>
 </div>
 <div id="socialFields" class="panel" data-route="social" data-label="인스타그램 · 블로그"><h2>SNS</h2></div>
 </div>
 <div id="intake" hidden>
-<div class="panel" data-route="settings" data-label="신청 이메일 · 안내 문구">
-<h2>수업 등록 · 상담 신청</h2>
-<label>신청받을 이메일<input type="email" data-info="email" maxlength="254" required></label>
-<p>일반 수업과 상담, 방학 특강 신청서가 이 주소로 전송됩니다. 주소는 사이트에 공개됩니다. 처음 설정하거나 주소를 바꾸면 공개 사이트에서 테스트 신청서를 제출하고, 받은 편지함에서 FormSubmit 인증을 완료해 주세요. 인증 후 다시 제출해 수신을 확인하세요.</p>
-<label>추가 안내 (선택)<textarea data-info="notice" rows="3" maxlength="1500" placeholder="상담 가능 시간 등을 입력하세요."></textarea></label>
+<div class="panel" data-route="inbox" data-label="신청 내역">
+<div class="bar"><h2>신청 내역</h2><button id="getRequests">새로고침</button><button id="export" class="btn" disabled>엑셀 다운로드</button></div>
+<p>관리자 전용 · 이름을 눌러 문의를 확인하고 상태와 상담 메모를 저장하세요. 새 신청은 이메일로도 전송됩니다.</p>
+<div class="filters"><input type="search" id="searchRequests" aria-label="신청 내역 검색" placeholder="이름, 연락처, 수업 검색"><select id="filterRequests" aria-label="처리 상태"><option value="">전체 상태</option></select></div>
+<p id="requestStatus" role="status"></p>
+<div id="requests"></div>
 </div>
-<div class="panel" data-route="inbox" data-label="이전 신청 내역"><div class="bar"><h2>이전 신청 내역</h2><button id="getRequests">새로고침</button></div>
-<div id="requests" aria-live="polite">기존 폼으로 받은 신청만 표시됩니다.</div>
-</div></div>
+<div class="panel" data-route="settings" data-label="신청 이메일 · 안내 문구">
+<h2>수업 등록</h2>
+<label>신청받을 이메일<input type="email" data-info="email" maxlength="254" required></label>
+<p>수업 등록 및 방학 특강 신청서가 이 주소로 전송됩니다. 주소는 사이트에 공개됩니다. 처음 설정하거나 주소를 바꾸면 공개 사이트에서 테스트 신청서를 제출하고, 받은 편지함에서 FormSubmit 인증을 완료해 주세요. 인증 후 다시 제출해 수신을 확인하세요.</p>
+<label>추가 안내 (선택)<textarea data-info="notice" rows="3" maxlength="1500" placeholder="등록 시 참고할 내용을 입력하세요."></textarea></label>
+</div>
+</div>
 <div class="save"><span id="status" role="status"></span><button id="reload">다시 불러오기</button><button class="btn" id="publish" disabled>저장 및 공개</button></div>
 </div>
 </main>
@@ -95,5 +108,6 @@
 <button type="button" id="deleteLesson" hidden>이 수업 삭제</button>
 </form></dialog>
 <script src="settings.js"></script><script src="site-data.js"></script>
+<script src="xlsx.js"></script><script src="operations.js"></script>
 <script src="calendar.js"></script><script src="holiday.js"></script><script src="holiday-admin.js"></script><script src="admin.js"></script><script src="live.js"></script>
 </body></html>
