@@ -295,6 +295,9 @@ body[data-page="classes"] .page{padding-block:30px 36px}
 .termBody,.guardian{background:var(--ice,#edf2e8);padding:16px;border-radius:9px;font-size:15px}
 .termBody{margin:0 12px 12px}
 .wording{white-space:pre-line;overflow-wrap:anywhere;line-height:1.75}
+.healthInfo{background:var(--ice,#edf2e8);border-radius:10px;padding:16px}
+.healthInfo .wording{font-size:15px;margin-bottom:14px}
+.healthInfo .wording::first-line{font-weight:700;font-size:17px}
 .termBody label,.guardian label{margin-top:12px}
 .guardian{flex-wrap:wrap;justify-content:space-between;margin-bottom:20px}
 .guardian>div{width:100%}
