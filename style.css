@@ -235,6 +235,8 @@ footer{background:#253329;color:#fff}
 .dates button span{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--green);font-size:13px}
 .dates .special{color:#a34624}
 .dates small{display:none}
+.dates .dayOff{display:block;font-size:12px;color:#845744}
+.month-bar button:disabled{opacity:.32;cursor:default}
 @media(max-width:900px){
   .dates button{align-items:center;min-height:57px;padding:6px 0}
   .dates button span{display:none}

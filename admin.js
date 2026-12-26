@@ -193,7 +193,7 @@ window.openEditor = async function(db, load, save) {
     const rows = cal.rows(data)
     const [day,time,name] = rows[index]
     if (!confirm(day+' '+time+' · '+name+'\n이 날짜의 수업 한 건만 삭제할까요?')) return
-    data.dates[day] = rows.filter((_,i) => i !== index)
+    cal.setRows(data,day,rows.filter((_,i) => i !== index))
     if (modal.open) modal.close()
     draw()
     change()
@@ -207,10 +207,110 @@ window.openEditor = async function(db, load, save) {
     label.innerHTML='<input type="checkbox" name="weekday" value="'+day+'"><span>'+day+'</span>'
     $('weekdays').append(label)
   }
-  let weeklyIndex, weeklyMonth, additions=[]
+  let weeklyIndex, weeklyMonth, additions=[], draftPeriod, periodIndex
+  const preview=window.createCalendar()
+  for(let n=1;n<=31;n++)$('publishDay').add(new Option('매월 '+n+'일',n))
+  $('publishDay').onchange=()=>{
+    data.publishDay=Number($('publishDay').value)
+    change()
+    draw()
+  }
+  function openPreview(key){
+    preview.select(key)
+    $('previewTitle').textContent=data.title
+    preview.member($('previewContent'),data,true)
+    $('memberPreview').showModal()
+  }
+  $('previewCalendar').onclick=()=>openPreview(cal.selected)
+  $('closePreview').onclick=()=>$('memberPreview').close()
+  $('goPeriods').onclick=()=>{
+    if(compact.matches)navigate('plan','periods')
+    else $('periodPanel').scrollIntoView({block:'start'})
+  }
+  function openPeriod(index,copy=false,source=null){
+    const original=source || data.periods[index]
+    periodIndex=copy?-1:index
+    draftPeriod=original?structuredClone(original):{name:'',start:cal.selected.slice(0,7),end:'',lessons:[]}
+    if(copy){
+      draftPeriod.name=(draftPeriod.name+' 복사본').slice(0,50)
+      draftPeriod.start=cal.monthShift(draftPeriod.end||draftPeriod.start,1)
+      draftPeriod.end=''
+    }
+    $('periodName').value=draftPeriod.name
+    $('periodStart').value=draftPeriod.start
+    $('periodEnd').value=draftPeriod.end
+    $('periodError').textContent=''
+    showPeriodLessons()
+    $('periodDialog').showModal()
+  }
+  $('createPeriod').onclick=()=>openPeriod(-1)
+  $('importWeekly').onclick=()=>openPeriod(-1,false,{name:'기존 고정 시간표',start:cal.selected.slice(0,7),end:'',lessons:data.weekly})
+  $('periodDialog').onclose=()=>{draftPeriod=null}
+  $('cancelPeriod').onclick=()=>$('periodDialog').close()
+  $('addPeriodLesson').onclick=()=>editWeekly(-1)
+  $('acceptPeriod').onclick=()=>{
+    const name=$('periodName').value.trim(),start=$('periodStart').value,end=$('periodEnd').value
+    const valid=/^[1-9]\d{3}-(0[1-9]|1[0-2])$/
+    if(!name || !valid.test(start) || (end && (!valid.test(end)||end<start)))
+      return $('periodError').textContent='이름과 적용 기간을 확인하세요. 월은 2027-03 형식입니다.'
+    if(!draftPeriod.lessons.length)return $('periodError').textContent='반복 수업을 추가하세요.'
+    const plan={name,start,end,lessons:draftPeriod.lessons}
+    if(periodIndex<0)data.periods.push(plan)
+    else data.periods[periodIndex]=plan
+    $('periodDialog').close()
+    cal.select(start+'-01')
+    draw()
+    change()
+    status('시간표 반영 완료 · 저장 전')
+  }
+  function showPeriodLessons(){
+    const box=$('periodLessons')
+    box.replaceChildren()
+    draftPeriod.lessons.forEach((r,i)=>{
+      const line=document.createElement('div')
+      line.innerHTML='<strong></strong><button>수정</button><button>삭제</button>'
+      line.firstChild.textContent=r.days+' · '+r.start+' '+r.subject
+      line.children[1].onclick=()=>editWeekly(i)
+      line.children[2].onclick=()=>{draftPeriod.lessons.splice(i,1);showPeriodLessons()}
+      box.append(line)
+    })
+  }
+  function showPeriods(){
+    const now=cal.today().slice(0,7)
+    const box=$('periodList')
+    box.replaceChildren()
+    $('importWeekly').hidden=!data.weekly.length
+    if(!data.periods.length)box.textContent='등록한 정기 시간표가 없습니다.'
+    for(const group of ['적용 중','적용 예정','기간 겹침','종료']){
+      const plans=data.periods.filter(p=>(p.end && p.end<now?'종료':p.start>now?'적용 예정':cal.period(data,now)===p?'적용 중':'기간 겹침')===group)
+      if(!plans.length)continue
+      const heading=document.createElement('h3')
+      heading.textContent=group
+      box.append(heading)
+      for(const plan of plans.sort((a,b)=>a.start.localeCompare(b.start))){
+        const index=data.periods.indexOf(plan)
+        const card=document.createElement('article')
+        card.innerHTML='<strong></strong><p></p><button>수정</button><button>복사</button><button>미리보기</button><button>삭제</button>'
+        card.firstChild.textContent=plan.name
+        card.children[1].textContent=plan.start+' ~ '+(plan.end||'계속 반복')+' · 수업 '+plan.lessons.length+'개'
+        const [edit,copy,view,remove]=card.querySelectorAll('button')
+        edit.onclick=()=>openPeriod(index)
+        copy.onclick=()=>openPeriod(index,true)
+        view.onclick=()=>openPreview(plan.start+'-01')
+        remove.onclick=()=>{
+          if(!confirm(plan.name+' 시간표를 삭제할까요? 이 시간표의 지난 정기 수업도 달력에서 사라집니다.'))return
+          data.periods.splice(index,1)
+          draw()
+          change()
+        }
+        box.append(card)
+      }
+    }
+  }
+  const lessonSet=()=>draftPeriod?.lessons ?? data.weekly
   function editWeekly(index){
     weeklyIndex=index
-    const rule=data.weekly[index]
+    const rule=lessonSet()[index]
     weeklyForm.querySelector('h2').textContent=rule?'고정 수업 수정':'고정 수업 추가'
     for(const el of weeklyForm.elements.weekday) el.checked=rule?.days.includes(el.value) || false
     for(const key of ['start','subject','description']) weeklyForm.elements[key].value=rule?.[key] || ''
@@ -225,12 +325,14 @@ window.openEditor = async function(db, load, save) {
     const days=form.getAll('weekday').join('')
     const start=form.get('start')
     if(!days)return $('weeklyError').textContent='반복할 요일을 선택하세요.'
-    const clash=data.weekly.find((r,i)=>i!==weeklyIndex && r.start===start && [...days].some(d=>r.days.includes(d)))
+    const lessons=lessonSet()
+    const clash=lessons.find((r,i)=>i!==weeklyIndex && r.start===start && [...days].some(d=>r.days.includes(d)))
     if(clash)return $('weeklyError').textContent=start+'에 '+clash.subject+' 수업과 요일이 겹칩니다.'
     const rule={days,start,subject:form.get('subject').trim(),description:form.get('description').trim()}
-    if(weeklyIndex<0)data.weekly.push(rule)
-    else data.weekly[weeklyIndex]=rule
+    if(weeklyIndex<0)lessons.push(rule)
+    else lessons[weeklyIndex]=rule
     $('weeklyDialog').close()
+    if(draftPeriod)return showPeriodLessons()
     change()
     showWeekly()
   }
@@ -264,6 +366,7 @@ window.openEditor = async function(db, load, save) {
     additions=[]
     let skipped=0
     for(const date=new Date(first);date.getUTCMonth()===first.getUTCMonth();date.setUTCDate(date.getUTCDate()+1)){
+      if(date.getUTCDate()>28)break
       const day=date.toISOString().slice(0,10)
       const weekday=week[date.getUTCDay()]
       const rows=cal.rows(data,day)
@@ -301,7 +404,7 @@ window.openEditor = async function(db, load, save) {
     for(const {day,rule} of chosen){
       const rows=cal.rows(data,day)
       if(!rows.some(r=>r[1]===rule.start))
-        data.dates[day]=[...rows,[day,rule.start,rule.subject,'정상',rule.description]]
+        cal.setRows(data,day,[...rows,[day,rule.start,rule.subject,'정상',rule.description]])
     }
     cal.select(chosen[0].day)
     $('weekly').open=false
@@ -311,11 +414,17 @@ window.openEditor = async function(db, load, save) {
   }
   function draw() {
     weeklyMonth=cal.selected.slice(0,7)
+    const release=cal.lastPublished(data)
+    const active=cal.period(data,weeklyMonth)
+    $('calendarInfo').textContent=(active?.name || '정기 시간표 없음')+' · '+(weeklyMonth<=release?'공개 범위':'공개 예정')
+    $('releaseInfo').textContent='현재 설정으로 '+release+'까지 표시됩니다.'
+    $('resetDay').hidden=!data.dates[cal.selected] && !data.skips?.[cal.selected]
+    showPeriods()
     if($('weekly').open)previewWeekly()
     cal.draw($('calendar'),data,draw)
     $('selected').textContent = cal.label()
     const rows = cal.rows(data)
-    $('rows').textContent = rows.length ? '' : '이 날짜에 등록된 수업이 없습니다.'
+    $('rows').textContent = rows.length ? '' : +cal.selected.slice(8)>28?'정기 휴원일입니다.':'이 날짜에 등록된 수업이 없습니다.'
     rows.forEach(([day,time,name,state,memo],index) => {
       const row = document.createElement('div')
       row.innerHTML = '<strong></strong><div><b></b><small></small></div><span></span><div><button>수정</button><button>삭제</button></div>'
@@ -331,6 +440,13 @@ window.openEditor = async function(db, load, save) {
     })
   }
   $('add').onclick = () => edit(-1)
+  $('resetDay').onclick=()=>{
+    if(!confirm('이 날짜의 개별 수업과 변경 내역을 지우고 정기 시간표로 되돌릴까요?'))return
+    delete data.dates[cal.selected]
+    delete data.skips?.[cal.selected]
+    draw()
+    change()
+  }
   $('cancel').onclick = () => modal.close()
   $('lesson').onsubmit = event => {
     event.preventDefault()
@@ -347,8 +463,8 @@ window.openEditor = async function(db, load, save) {
       const next = new Date(key+'T00:00:00Z')
       next.setUTCDate(next.getUTCDate()+7)
       key = next.toISOString().slice(0,10)
-    } while ($('repeat').checked && key.slice(0,7)===row[0].slice(0,7))
-    Object.assign(data.dates,updates)
+    } while ($('repeat').checked && key.slice(0,7)===row[0].slice(0,7) && +key.slice(8)<=28)
+    for(const [day,list] of Object.entries(updates))cal.setRows(data,day,list)
     cal.select(row[0])
     modal.close()
     draw()
@@ -358,6 +474,9 @@ window.openEditor = async function(db, load, save) {
     const snapshot = await load()
     data = snapshot.data
     data.weekly ??= []
+    data.periods ??= []
+    data.publishDay ??= 20
+    $('publishDay').value=data.publishDay
     $('weekly').ontoggle=()=>{if($('weekly').open)showWeekly()}
     version = snapshot.version
     dirty = false

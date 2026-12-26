@@ -38,6 +38,8 @@
 </div></div>
 <div id="plan">
 <div data-route="calendar" data-label="달력 · 수업 관리">
+<div class="bar planBar"><button id="goPeriods">정기 시간표 관리</button><button class="btn" id="previewCalendar">회원 화면 미리보기</button></div>
+<p id="calendarInfo"></p>
 <details class="panel" id="weekly">
 <summary>고정 시간표 · 한 달씩 적용</summary>
 <p>매주 반복할 수업을 등록해 두고 원하는 달에 넣으세요. 고정 시간표를 수정해도 이미 넣은 수업은 바뀌지 않습니다.</p>
@@ -52,6 +54,19 @@
 <div id="calendar"></div>
 <div class="bar"><h2 id="selected"></h2><button class="btn" id="add">＋ 수업 추가</button></div>
 <div id="rows"></div>
+<button id="resetDay" hidden>이 날짜의 개별 변경 취소</button>
+</div>
+<div class="panel" data-route="periods" data-label="정기 시간표 관리" id="periodPanel">
+<div class="bar"><h2>정기 시간표 관리</h2><button class="btn" id="createPeriod">＋ 새 시간표</button></div>
+<p>매월 1~28일에만 반복하며 29일부터는 정기 휴원입니다. 기간이 겹치면 시작 월이 늦은 시간표 전체를 사용합니다. 시작 월이 같으면 나중에 만든 시간표가 우선합니다.</p>
+<div id="periodList"></div>
+<button id="importWeekly">기존 고정 수업으로 새 시간표 만들기</button>
+</div>
+<div class="panel" data-route="release" data-label="자동 공개 설정">
+<h2>자동 공개 설정</h2>
+<label>다음 달 시간표 공개일<select id="publishDay"></select></label>
+<p>한국 시간 기준으로 해당 날짜가 되면 다음 달 시간표를 볼 수 있습니다. 해당 일이 없는 달은 말일에 공개합니다.</p>
+<p id="releaseInfo"></p>
 </div>
 <details class="panel" data-route="notice" data-label="시간표 제목 · 공지"><summary>시간표 제목과 공지 수정</summary>
 <label>시간표 제목<input id="title" maxlength="60" required></label>
@@ -114,7 +129,7 @@
 <datalist id="courses"></datalist>
 <label>수업 상태<select id="state"><option>정상</option><option>휴강</option><option>마감</option></select></label>
 <label>수업 설명<textarea id="memo" rows="2" maxlength="500" placeholder="해당 수업에만 표시할 안내"></textarea></label>
-<label id="repeatLabel"><input type="checkbox" id="repeat"> 이달 말까지 매주 같은 요일에 추가</label>
+<label id="repeatLabel"><input type="checkbox" id="repeat"> 이달 28일까지 매주 같은 요일에 추가</label>
 <div class="bar"><button type="button" id="cancel">취소</button><button class="btn">시간표에 적용</button></div>
 <button type="button" id="deleteLesson" hidden>이 수업 삭제</button>
 </form></dialog>
@@ -127,6 +142,19 @@
 <p id="weeklyError" role="alert"></p>
 <div class="bar"><button type="button" id="cancelWeekly">취소</button><button class="btn">고정 시간표에 반영</button></div>
 </form></dialog>
+<dialog id="periodDialog">
+<h2>정기 시간표</h2>
+<label>시간표 이름<input id="periodName" maxlength="50" placeholder="예) 3월 정규 시간표"></label>
+<div class="pair"><label>시작 월<input id="periodStart" type="month" placeholder="2027-03"></label>
+<label>종료 월 (선택)<input id="periodEnd" type="month" placeholder="종료일 미정"></label></div>
+<p>종료 월을 비우면 계속 반복합니다. 종료 월까지 포함됩니다.</p>
+<div id="periodLessons"></div>
+<button id="addPeriodLesson">＋ 반복 수업 추가</button>
+<p role="alert" id="periodError"></p>
+<div class="bar"><button id="cancelPeriod">취소</button><button class="btn" id="acceptPeriod">시간표에 반영</button></div>
+</dialog>
+<dialog id="memberPreview"><div class="bar"><h2>회원 화면 미리보기</h2><button id="closePreview">닫기 ×</button></div>
+<p>저장 전 변경 사항과 공개 예정인 달도 볼 수 있습니다.</p><h2 id="previewTitle"></h2><div id="previewContent"></div></dialog>
 <script src="settings.js"></script><script src="site-data.js"></script>
 <script src="xlsx.js"></script><script src="operations.js"></script>
 <script src="calendar.js"></script><script src="holiday.js"></script><script src="holiday-admin.js"></script><script src="admin.js"></script><script src="live.js"></script>

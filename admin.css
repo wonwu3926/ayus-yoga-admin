@@ -46,6 +46,28 @@ textarea{resize:vertical}
 #weekdays input:checked+span{background:var(--green);color:white}
 #weekdays input:focus-visible+span{outline:2px solid #3863a1;outline-offset:2px}
 #applyWeekly{width:100%}
+#memberPreview{width:min(96%,1020px);max-height:94dvh;background:#fbf9f5}
+#memberPreview .bar{margin:0;position:sticky;top:0;background:#fbf9f5;z-index:2}
+#previewTitle{text-align:center}
+#periodPanel{scroll-margin-top:100px}
+#periodPanel .bar{margin-top:0}
+#periodList article{padding:12px 0;border-top:1px solid #d9e2d5;overflow-wrap:anywhere}
+#periodList h3{font-size:15px;background:#edf2e9;padding:6px 12px;color:var(--green);border-radius:6px}
+#periodList article p{margin:4px 0}
+#periodList article button,#periodLessons button{padding:6px 10px;color:var(--green)}
+#periodList article button:last-child,#periodLessons button:last-child,#periodError{color:#963d2a}
+#periodLessons>div{display:grid;grid-template-columns:1fr auto auto;align-items:center;border-bottom:1px solid #d9e2d5;overflow-wrap:anywhere}
+#periodDialog label{margin-bottom:14px}
+#periodDialog input{max-width:100%}
+#addPeriodLesson,#importWeekly,#resetDay,#goPeriods{background:#e4eddf;border-radius:7px;color:var(--green)}
+#addPeriodLesson,#importWeekly,#resetDay{margin-top:14px}
+#calendarInfo,#memberPreview>p{color:#526057;font-size:14px}
+@media(max-width:600px){
+  .planBar{flex-wrap:wrap}
+  .planBar button{flex:1;padding-inline:6px;font-size:14px}
+  #periodDialog .pair{display:block}
+  #memberPreview{padding:10px}
+}
 .save{position:sticky;bottom:0;padding:14px 0 calc(14px + env(safe-area-inset-bottom));background:#fbf9f5;border-top:1px solid #deded3}
 #status{margin-right:auto;font-weight:600}
 .tabs{grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}

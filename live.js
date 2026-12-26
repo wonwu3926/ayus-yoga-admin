@@ -32,6 +32,20 @@ window.displayLabel = (labels, key) => {
     el.textContent = text
     return el
   }
+  let activeSchedule
+  if(page==='schedule'){
+    let day=monthView.today()
+    const checkDay=()=>{
+      const now=monthView.today()
+      if(activeSchedule && day!==now){
+        if(monthView.selected===day)monthView.select(now)
+        day=now
+        render(activeSchedule)
+      }
+    }
+    setInterval(checkDay,15000)
+    document.addEventListener('visibilitychange',checkDay)
+  }
   function render(data) {
     document.querySelector('#warning')?.remove()
     window.renderSocial(data.social)
@@ -42,24 +56,8 @@ window.displayLabel = (labels, key) => {
     if (page === 'schedule') {
       document.querySelector('h1').textContent = data.title
       document.title = data.title + ' | ' + data.info.brand
-      const list = document.createElement('div')
-      list.className = 'week'
-      if (data.note) list.append(node('p',data.note))
-      const calendar = node('section','')
-      monthView.draw(calendar,data,()=>render(data))
-      list.append(calendar,node('h2',monthView.label()))
-      const rows = monthView.rows(data)
-      if (!rows.length) list.append(node('p','이 날짜에 등록된 수업이 없습니다.'))
-      for (const [,time,name,state,memo] of rows) {
-        const row = document.createElement('div')
-        const info = node('div','')
-        info.append(node('strong',name))
-        if (memo) info.append(node('p',memo))
-        row.append(node('time',time),info)
-        if (state !== '정상') row.append(node('b',state))
-        list.append(row)
-      }
-      document.querySelector('.page').replaceChildren(list)
+      monthView.member(document.querySelector('.page'),data)
+      activeSchedule=data
     } else {
       const id = page === 'contact' ? 'registration' : page
       let text = data.text[id] ?? ayus.descriptions[id][1]
