@@ -26,6 +26,26 @@ textarea{resize:vertical}
 #rows button:last-child,#deleteLesson{color:#963d2a;background:#fff0eb;border-radius:7px}
 #deleteLesson{width:100%}
 #rows{scroll-margin-bottom:135px}
+#weekly{margin:0 0 18px}
+#weeklyList>div{display:grid;grid-template-columns:1fr auto auto;align-items:center;border-bottom:1px solid #dce0d6;overflow-wrap:anywhere;padding:8px 0}
+#weeklyList button{padding-inline:9px}
+#weeklyList button:last-child,#weeklyError{color:#963d2a}
+#weekly .monthPicker{justify-content:center;background:#edf2e9;border-radius:8px}
+.monthPicker button{font-size:24px;line-height:1;padding:8px 18px}
+#weeklyPreview{margin:12px 0 20px}
+#weeklyDates{max-height:300px;overflow:auto}
+#weeklyDates label{display:flex;align-items:center;gap:10px;margin:0;min-height:44px;border-bottom:1px solid #e5e9df;font-size:15px;overflow-wrap:anywhere}
+#weeklyDates label:has(:disabled){color:#637363;font-weight:400}
+#weeklyDates input{width:18px;min-height:18px;margin:0;flex:none;accent-color:var(--green)}
+#weeklyForm fieldset{border:0;padding:0;margin:0 0 16px;min-width:0}
+#weeklyForm legend{font-weight:600}
+#weekdays{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:8px}
+#weekdays label{margin:0;position:relative}
+#weekdays input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
+#weekdays span{display:grid;place-items:center;border:1px solid #c4d1c5;border-radius:8px;height:46px}
+#weekdays input:checked+span{background:var(--green);color:white}
+#weekdays input:focus-visible+span{outline:2px solid #3863a1;outline-offset:2px}
+#applyWeekly{width:100%}
 .save{position:sticky;bottom:0;padding:14px 0 calc(14px + env(safe-area-inset-bottom));background:#fbf9f5;border-top:1px solid #deded3}
 #status{margin-right:auto;font-weight:600}
 .tabs{grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}

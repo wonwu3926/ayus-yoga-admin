@@ -86,8 +86,7 @@ window.displayLabel = (labels, key) => {
       const fallback = '소개를 준비하고 있습니다.'
       const topic = document.querySelector('.topic')
       if (topic) {
-        topic.querySelectorAll('p').forEach(p => p.remove())
-        topic.prepend(...text.split(/\n+/).filter(Boolean).map(line => node('p',line)))
+        window.renderPolicy(topic,text,data.info.phone,page)
       } else document.querySelector('.page p').textContent = text || fallback
     }
   }
@@ -121,6 +120,7 @@ window.displayLabel = (labels, key) => {
     const value = {title:ayus.title, rows:ayus.rows, dates:{}, note:'', text:{}, ...row.payload}
     value.social = {...ayus.social, ...value.social}
     value.info = {...ayus.info, ...value.info}
+    if(value.info.phone.replace(/\D/g,'')==='050713293926')value.info.phone=ayus.info.phone
     if (!/^[a-zA-Z0-9._+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(value.info.email)) value.info.email=ayus.info.email
     value.info.intake='form-email'
     value.labels ??= {}

@@ -38,6 +38,17 @@
 </div></div>
 <div id="plan">
 <div data-route="calendar" data-label="달력 · 수업 관리">
+<details class="panel" id="weekly">
+<summary>고정 시간표 · 한 달씩 적용</summary>
+<p>매주 반복할 수업을 등록해 두고 원하는 달에 넣으세요. 고정 시간표를 수정해도 이미 넣은 수업은 바뀌지 않습니다.</p>
+<button id="newWeekly" class="btn">＋ 고정 수업 추가</button>
+<div id="weeklyList"></div>
+<div class="bar monthPicker"><button id="prevWeekly" aria-label="고정 시간표 이전 달">‹</button><strong id="weeklyMonth"></strong><button id="nextWeekly" aria-label="고정 시간표 다음 달">›</button></div>
+<p id="weeklyCount" role="status"></p>
+<details id="weeklyPreview"><summary>날짜별 미리보기 · 제외할 수업 선택</summary>
+<p>체크한 수업만 추가합니다. 휴강일은 체크를 해제하세요.</p><div id="weeklyDates"></div></details>
+<button class="btn" id="applyWeekly">달력에 적용</button>
+</details>
 <div id="calendar"></div>
 <div class="bar"><h2 id="selected"></h2><button class="btn" id="add">＋ 수업 추가</button></div>
 <div id="rows"></div>
@@ -106,6 +117,15 @@
 <label id="repeatLabel"><input type="checkbox" id="repeat"> 이달 말까지 매주 같은 요일에 추가</label>
 <div class="bar"><button type="button" id="cancel">취소</button><button class="btn">시간표에 적용</button></div>
 <button type="button" id="deleteLesson" hidden>이 수업 삭제</button>
+</form></dialog>
+<dialog id="weeklyDialog"><form id="weeklyForm">
+<h2>고정 수업 추가</h2>
+<fieldset><legend>반복 요일 · 여러 개 선택 가능</legend><div id="weekdays"></div></fieldset>
+<label>시작 시간<input type="time" name="start" required></label>
+<label>수업명<input name="subject" list="courses" maxlength="60" required pattern=".*\S.*" placeholder="수업 선택 또는 직접 입력"></label>
+<label>수업 설명 (선택)<textarea name="description" rows="2" maxlength="500"></textarea></label>
+<p id="weeklyError" role="alert"></p>
+<div class="bar"><button type="button" id="cancelWeekly">취소</button><button class="btn">고정 시간표에 반영</button></div>
 </form></dialog>
 <script src="settings.js"></script><script src="site-data.js"></script>
 <script src="xlsx.js"></script><script src="operations.js"></script>

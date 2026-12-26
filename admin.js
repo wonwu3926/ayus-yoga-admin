@@ -78,6 +78,12 @@ window.openEditor = async function(db, load, save) {
           title.append(hint)
         }
         panel.append(title)
+        if(group==='guides'){
+          input.rows=12
+          const hint=document.createElement('small')
+          hint.textContent='항목 사이에는 빈 줄을 두고 첫 줄에 소제목을 적어 주세요. 요약이나 표는 기존처럼 항목명 | 내용 형식으로 입력하세요.'
+          panel.append(hint)
+        }
         for (const [id,name] of Object.entries(ayus.subclasses[key] || {})) {
           const label=document.createElement('label')
           label.textContent=name+' 설명 (선택)'
@@ -194,7 +200,118 @@ window.openEditor = async function(db, load, save) {
     status('삭제 대기 · 저장하면 반영됩니다.')
   }
   $('deleteLesson').onclick = () => deleteLesson(editing)
+  const weeklyForm=$('weeklyForm')
+  const week='일월화수목금토'
+  for(const day of '월화수목금토일'){
+    const label=document.createElement('label')
+    label.innerHTML='<input type="checkbox" name="weekday" value="'+day+'"><span>'+day+'</span>'
+    $('weekdays').append(label)
+  }
+  let weeklyIndex, weeklyMonth, additions=[]
+  function editWeekly(index){
+    weeklyIndex=index
+    const rule=data.weekly[index]
+    weeklyForm.querySelector('h2').textContent=rule?'고정 수업 수정':'고정 수업 추가'
+    for(const el of weeklyForm.elements.weekday) el.checked=rule?.days.includes(el.value) || false
+    for(const key of ['start','subject','description']) weeklyForm.elements[key].value=rule?.[key] || ''
+    $('weeklyError').textContent=''
+    $('weeklyDialog').showModal()
+  }
+  $('newWeekly').onclick=()=>editWeekly(-1)
+  $('cancelWeekly').onclick=()=>$('weeklyDialog').close()
+  weeklyForm.onsubmit=event=>{
+    event.preventDefault()
+    const form=new FormData(weeklyForm)
+    const days=form.getAll('weekday').join('')
+    const start=form.get('start')
+    if(!days)return $('weeklyError').textContent='반복할 요일을 선택하세요.'
+    const clash=data.weekly.find((r,i)=>i!==weeklyIndex && r.start===start && [...days].some(d=>r.days.includes(d)))
+    if(clash)return $('weeklyError').textContent=start+'에 '+clash.subject+' 수업과 요일이 겹칩니다.'
+    const rule={days,start,subject:form.get('subject').trim(),description:form.get('description').trim()}
+    if(weeklyIndex<0)data.weekly.push(rule)
+    else data.weekly[weeklyIndex]=rule
+    $('weeklyDialog').close()
+    change()
+    showWeekly()
+  }
+  function showWeekly(){
+    $('weeklyList').replaceChildren()
+    data.weekly.forEach((rule,index)=>{
+      const row=document.createElement('div')
+      row.innerHTML='<strong></strong><button>수정</button><button>삭제</button>'
+      row.firstChild.textContent=rule.days+' · '+rule.start+' '+rule.subject
+      row.children[1].onclick=()=>editWeekly(index)
+      row.children[2].onclick=()=>{
+        if(!confirm(rule.subject+' 수업을 고정 시간표에서 삭제할까요? 달력에 적용한 수업은 유지됩니다.'))return
+        data.weekly.splice(index,1)
+        change()
+        showWeekly()
+      }
+      $('weeklyList').append(row)
+    })
+    previewWeekly()
+  }
+  function updateCount(){
+    const count=additions.filter(x=>x.check.checked).length
+    $('applyWeekly').disabled=!count
+    $('applyWeekly').textContent=Number(weeklyMonth.slice(5))+'월 달력에 '+count+'건 적용'
+  }
+  function previewWeekly(){
+    const first=new Date(weeklyMonth+'-01T12:00:00Z')
+    $('weeklyMonth').textContent=first.getUTCFullYear()+'년 '+(first.getUTCMonth()+1)+'월'
+    const box=$('weeklyDates')
+    box.replaceChildren()
+    additions=[]
+    let skipped=0
+    for(const date=new Date(first);date.getUTCMonth()===first.getUTCMonth();date.setUTCDate(date.getUTCDate()+1)){
+      const day=date.toISOString().slice(0,10)
+      const weekday=week[date.getUTCDay()]
+      const rows=cal.rows(data,day)
+      const rules=data.weekly.filter(r=>r.days.includes(weekday)).sort((a,b)=>a.start.localeCompare(b.start))
+      for(const rule of rules){
+        const existing=rows.find(r=>r[1]===rule.start)
+        const label=document.createElement('label')
+        const check=document.createElement('input')
+        check.type='checkbox'
+        check.checked=!existing
+        check.disabled=!!existing
+        const title=day.slice(8)+'일 ('+weekday+') '+rule.start+' '+rule.subject
+        label.append(check,title+(existing?' · 기존 '+existing[2]+' ('+existing[3]+') 유지':''))
+        box.append(label)
+        if(existing)skipped++
+        else additions.push({check,day,rule})
+      }
+    }
+    $('weeklyCount').textContent='추가 가능 '+additions.length+'건 · 같은 시간의 기존 수업 '+skipped+'건 유지'
+    $('weeklyPreview').hidden=!data.weekly.length
+    updateCount()
+  }
+  $('weeklyDates').onchange=updateCount
+  function moveWeekly(delta){
+    const d=new Date(weeklyMonth+'-01T12:00:00Z')
+    d.setUTCMonth(d.getUTCMonth()+delta)
+    weeklyMonth=d.toISOString().slice(0,7)
+    previewWeekly()
+  }
+  $('prevWeekly').onclick=()=>moveWeekly(-1)
+  $('nextWeekly').onclick=()=>moveWeekly(1)
+  $('applyWeekly').onclick=()=>{
+    const chosen=additions.filter(x=>x.check.checked)
+    if(!chosen.length || !confirm($('weeklyMonth').textContent+'에 수업 '+chosen.length+'건을 추가할까요? 저장 후 홈페이지에 표시됩니다.'))return
+    for(const {day,rule} of chosen){
+      const rows=cal.rows(data,day)
+      if(!rows.some(r=>r[1]===rule.start))
+        data.dates[day]=[...rows,[day,rule.start,rule.subject,'정상',rule.description]]
+    }
+    cal.select(chosen[0].day)
+    $('weekly').open=false
+    draw()
+    change()
+    status(chosen.length+'건 추가 · 저장 전')
+  }
   function draw() {
+    weeklyMonth=cal.selected.slice(0,7)
+    if($('weekly').open)previewWeekly()
     cal.draw($('calendar'),data,draw)
     $('selected').textContent = cal.label()
     const rows = cal.rows(data)
@@ -240,6 +357,8 @@ window.openEditor = async function(db, load, save) {
   async function start() {
     const snapshot = await load()
     data = snapshot.data
+    data.weekly ??= []
+    $('weekly').ontoggle=()=>{if($('weekly').open)showWeekly()}
     version = snapshot.version
     dirty = false
     $('title').value = data.title
